@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<h1>{{ page_title }}</h1>
+
+<section class="panel">
+    <p>
+        Remove personal and financial information before submitting.
+        Reports require administrator approval before public display.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Submit for review</button>
+    </form>
+</section>
+
+<a href="{% url 'my_reports' %}">← My reports</a>
+{% endblock %}

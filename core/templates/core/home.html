@@ -1,0 +1,47 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">DIGITAL FINANCIAL SAFETY</p>
+
+    <h1>
+        Think before you click.<br>
+        <span>Verify before you pay.</span>
+    </h1>
+
+    <p class="intro">
+        Understand suspicious financial messages through
+        explainable warning indicators and practical safety advice.
+    </p>
+
+    <a class="button" href="{% url 'analyzer' %}">
+        Analyze a message →
+    </a>
+</section>
+
+<section class="cards">
+    <article class="panel">
+        <h2>Detect warning signs</h2>
+        <p>
+            Check messages for urgent pressure, security-information
+            requests, suspicious fees and unrealistic promises.
+        </p>
+    </article>
+
+    <article class="panel">
+        <h2>Understand the score</h2>
+        <p>
+            See which patterns matched and how each one contributed
+            to the assessment.
+        </p>
+    </article>
+
+    <article class="panel">
+        <h2>Act carefully</h2>
+        <p>
+            Get recommendations that help you verify requests
+            through independent official channels.
+        </p>
+    </article>
+</section>
+{% endblock %}

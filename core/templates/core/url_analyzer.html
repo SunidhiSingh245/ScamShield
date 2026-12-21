@@ -1,0 +1,53 @@
+{% extends "core/base.html" %}
+
+{% block title %}URL Analyzer | ScamShield{% endblock %}
+
+{% block content %}
+<p class="eyebrow">LOCAL URL INSPECTION</p>
+<h1>Check a suspicious URL</h1>
+
+<section class="panel">
+    <p>
+        ScamShield examines the address as text.
+        It does not visit the website or check live reputation databases.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Inspect URL</button>
+    </form>
+</section>
+
+{% if result %}
+<section class="panel">
+    <h2>{{ result.domain }}</h2>
+
+    <p>Protocol: {{ result.scheme|upper }}</p>
+
+    <p class="score">
+        {{ result.score }}/100
+    </p>
+
+    <p>Heuristic URL structure score</p>
+
+    <p>
+        HTTPS, a low score, or no detected warnings
+        does not prove that a website is safe.
+    </p>
+
+    {% for finding in result.findings %}
+        <article class="finding">
+            <h3>
+                {{ finding.name }}
+                <span class="weight">+{{ finding.weight }}</span>
+            </h3>
+
+            <p>{{ finding.explanation }}</p>
+        </article>
+    {% empty %}
+        <p>No configured structural warnings matched.</p>
+    {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Community Reports | ScamShield{% endblock %}
+
+{% block content %}
+<p class="eyebrow">COMMUNITY INTELLIGENCE</p>
+<h1>Community reports</h1>
+
+<p>
+    Explore user-submitted reports approved for public display.
+    Approval does not verify allegations. Heuristic scores are
+    not proof of fraud.
+</p>
+
+<a class="button" href="{% url 'report_create' %}">
+    Submit a report
+</a>
+
+<section class="panel">
+    <form
+        id="community-filters"
+        action="{% url 'community_search' %}"
+        method="get"
+    >
+        <div class="filter-grid">
+            <div>
+                <label for="report-search">
+                    Search keywords or domain
+                </label>
+
+                <input
+                    type="search"
+                    id="report-search"
+                    name="q"
+                    maxlength="200"
+                    placeholder="Try KYC or verify-wallet.example"
+                >
+            </div>
+
+            <div>
+                <label for="report-channel">
+                    Communication channel
+                </label>
+
+                <select id="report-channel" name="channel">
+                    <option value="">All channels</option>
+                    <option value="SMS">SMS</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                    <option value="Email">Email</option>
+                    <option value="Phone">Phone</option>
+                    <option value="Website">Website</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="report-level">
+                    Detected risk
+                </label>
+
+                <select id="report-level" name="level">
+                    <option value="">All risk levels</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="submit">Search</button>
+            <button type="reset">Clear filters</button>
+        </div>
+    </form>
+</section>
+
+<p id="search-status" role="status" aria-live="polite">
+    Showing approved reports.
+</p>
+
+<div id="community-results">
+    {% for report in reports %}
+        <section class="panel">
+            <h2>{{ report.title }}</h2>
+
+            <p>
+                {{ report.channel }} ·
+                {{ report.created_at|date:"d M Y" }}
+            </p>
+
+            <p class="{{ report.result.level|lower }}">
+                {{ report.result.score }}/100 ·
+                {{ report.result.level }} detected risk
+            </p>
+
+            <p class="report-description">
+                {{ report.description }}
+            </p>
+        </section>
+    {% empty %}
+        <section class="panel">
+            <p>No approved reports yet.</p>
+        </section>
+    {% endfor %}
+</div>
+
+<noscript>
+    <p>Enable JavaScript to use live filtering.</p>
+</noscript>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'core/community.js' %}" defer></script>
+{% endblock %}

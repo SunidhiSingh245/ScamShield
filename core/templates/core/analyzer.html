@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<p class="eyebrow">EXPLAINABLE MESSAGE ANALYSIS</p>
+<h1>Check a suspicious message</h1>
+
+<section class="panel">
+    <p>
+        Your analysis will be saved privately to your account.
+        Remove personal information before submitting.
+        Never enter actual OTPs, PINs or passwords.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Analyze and save</button>
+    </form>
+</section>
+{% endblock %}

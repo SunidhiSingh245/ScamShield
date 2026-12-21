@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<h1>Delete report?</h1>
+
+<section class="panel">
+    <h2>{{ report.title }}</h2>
+    <p>This permanently deletes your report.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Yes, delete</button>
+    </form>
+
+    <p>
+        <a href="{% url 'my_reports' %}">Cancel</a>
+    </p>
+</section>
+{% endblock %}

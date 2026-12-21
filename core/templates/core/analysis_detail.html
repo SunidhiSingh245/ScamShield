@@ -1,0 +1,114 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<p class="eyebrow">PRIVATE ANALYSIS #{{ analysis.pk }}</p>
+<h1>Message assessment</h1>
+
+<section class="panel">
+    <p class="score {{ analysis.result.level|lower }}">
+        {{ analysis.result.score }}/100
+    </p>
+
+    <p>
+        <strong>
+            {{ analysis.result.level }} detected risk
+        </strong>
+    </p>
+
+    <p>
+        Analyzed on
+        {{ analysis.created_at|date:"d M Y, h:i A" }}
+    </p>
+
+    <p>
+        This heuristic score is not a verified probability of fraud.
+        Low detected risk does not establish safety.
+    </p>
+
+    <h2>Submitted message</h2>
+    <blockquote>{{ analysis.message }}</blockquote>
+
+    <h2>Possible categories</h2>
+
+    <div class="tags">
+        {% for category in analysis.result.categories %}
+            <span class="tag">{{ category }}</span>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Detected warning indicators</h2>
+
+    {% for finding in analysis.result.findings %}
+        <article class="finding">
+            <h3>
+                {{ finding.name }}
+                <span class="weight">+{{ finding.weight }}</span>
+            </h3>
+
+            <ul>
+                {% for match in finding.matches %}
+                    <li><mark>{{ match }}</mark></li>
+                {% endfor %}
+            </ul>
+
+            <p>
+                <strong>Recommended action:</strong>
+                {{ finding.advice }}
+            </p>
+        </article>
+    {% empty %}
+        <p>
+            No configured warning patterns matched.
+            Verify unexpected requests independently.
+        </p>
+    {% endfor %}
+</section>
+
+{% if analysis.result.domains %}
+<section class="panel">
+    <h2>Extracted website domains</h2>
+
+    <p>These domains have not been opened or verified.</p>
+
+    <ul>
+        {% for domain in analysis.result.domains %}
+            <li>{{ domain }}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<a class="button" href="{% url 'analyzer' %}">
+    Analyze another message
+</a>
+
+<a class="button" href="{% url 'history' %}">
+    My history
+</a>
+<section class="panel">
+    <h2>Download analysis summary</h2>
+
+    <p>
+        Downloads include the assessment and recommendations.
+        The original message and matched snippets are omitted.
+    </p>
+
+    <div class="actions">
+        <a
+            class="button"
+            href="{% url 'export_analysis' analysis.pk 'csv' %}"
+        >
+            Download CSV
+        </a>
+
+        <a
+            class="button"
+            href="{% url 'export_analysis' analysis.pk 'pdf' %}"
+        >
+            Download PDF
+        </a>
+    </div>
+</section>
+{% endblock %}

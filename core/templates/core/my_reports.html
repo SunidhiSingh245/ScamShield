@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<h1>My reports</h1>
+
+<a class="button" href="{% url 'report_create' %}">
+    Submit a report
+</a>
+
+{% for report in reports %}
+<section class="panel">
+    <h2>{{ report.title }}</h2>
+
+    <p>
+        {{ report.get_status_display }} ·
+        {{ report.channel }} ·
+        {{ report.created_at|date:"d M Y" }}
+    </p>
+
+    <p class="{{ report.result.level|lower }}">
+        {{ report.result.score }}/100 ·
+        {{ report.result.level }} detected risk
+    </p>
+
+    <p>{{ report.description|linebreaksbr }}</p>
+
+    <a href="{% url 'report_edit' report.pk %}">Edit</a>
+    |
+    <a href="{% url 'report_delete' report.pk %}">Delete</a>
+</section>
+{% empty %}
+<section class="panel">
+    <p>You have not submitted any reports yet.</p>
+</section>
+{% endfor %}
+{% endblock %}

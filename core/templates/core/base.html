@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{% block title %}ScamShield{% endblock %}</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'core/style.css' %}"
+    >
+</head>
+
+<body>
+    <header>
+        <a class="brand" href="{% url 'home' %}">
+            ◈ ScamShield
+        </a>
+
+        <nav aria-label="Main navigation">
+            <a href="{% url 'home' %}">Home</a>
+
+            <a href="{% url 'analyzer' %}">
+                Analyze message
+            </a>
+
+            <a href="{% url 'community' %}">
+                Community
+            </a>
+
+            <a href="{% url 'domain_clusters' %}">
+                Related reports
+            </a>
+
+            <a href="{% url 'investigation_graph' %}">
+                Investigation graph
+            </a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'history' %}">
+                    My history
+                </a>
+
+                <a href="{% url 'my_reports' %}">
+                    My reports
+                </a>
+
+                {% if user.is_staff %}
+                    <a href="{% url 'admin:index' %}">
+                        Administration
+                    </a>
+                {% endif %}
+
+                <span class="nav-user">
+                    {{ user.username }}
+                </span>
+
+                <form
+                    method="post"
+                    action="{% url 'logout' %}"
+                >
+                    {% csrf_token %}
+
+                    <button type="submit">
+                        Log out
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">
+                    Log in
+                </a>
+
+                <a href="{% url 'register' %}">
+                    Register
+                </a>
+            {% endif %}
+            <a href="{% url 'url_analyzer' %}">URL check</a>
+<a href="{% url 'emergency' %}">Emergency help</a>
+        </nav>
+    </header>
+
+    <main>
+        {% for message in messages %}
+            <div class="notification" role="status">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>
+            ScamShield — Think before you click.
+            Verify before you pay.
+        </p>
+
+        <p>
+            Academic prototype. Heuristic scores are not verified
+            probabilities of fraud. Low detected risk does not
+            establish safety.
+        </p>
+    </footer>
+
+    {% block extra_js %}
+    {% endblock %}
+</body>
+</html>

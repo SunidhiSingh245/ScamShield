@@ -1,0 +1,185 @@
+{% extends "core/base.html" %}
+
+{% block title %}Intelligence Dashboard | ScamShield{% endblock %}
+
+{% block content %}
+<p class="eyebrow">FRAUD INTELLIGENCE</p>
+<h1>Intelligence dashboard</h1>
+
+<p>
+    Statistics describe this application's local dataset.
+    Report statistics include approved reports only.
+    Fictional examples entered during development are demonstration
+    data, not verified real-world incidents.
+</p>
+
+<div class="dashboard-stats">
+    <section class="panel">
+        <p>Approved reports</p>
+        <h2 class="stat-number">{{ total_reports }}</h2>
+    </section>
+
+    <section class="panel">
+        <p>Saved message analyses</p>
+        <h2 class="stat-number">{{ total_analyses }}</h2>
+    </section>
+
+    <section class="panel">
+        <p>High or critical reports</p>
+        <h2 class="stat-number">{{ high_risk_reports }}</h2>
+    </section>
+
+    <section class="panel">
+        <p>Shared-domain groups</p>
+        <h2 class="stat-number">{{ clusters|length }}</h2>
+    </section>
+</div>
+
+<div class="dashboard-grid">
+    <section class="panel">
+        <h2>Risk distribution</h2>
+
+        {% for item in risk_distribution %}
+            <div class="metric-row">
+                <span class="{{ item.level|lower }}">
+                    {{ item.level }}
+                </span>
+
+                <strong>
+                    {{ item.count }} · {{ item.percentage }}%
+                </strong>
+            </div>
+
+            <meter
+                class="dashboard-meter"
+                min="0"
+                max="100"
+                value="{{ item.percentage }}"
+                aria-label="{{ item.level }} risk: {{ item.count }} reports"
+            >
+                {{ item.percentage }}%
+            </meter>
+        {% endfor %}
+    </section>
+
+    <section class="panel">
+        <h2>Common categories</h2>
+
+        <p>A report may match multiple categories.</p>
+
+        {% for category, count in top_categories %}
+            <div class="metric-row">
+                <span>{{ category }}</span>
+                <strong>{{ count }}</strong>
+            </div>
+        {% empty %}
+            <p>No approved report data yet.</p>
+        {% endfor %}
+    </section>
+
+    <section class="panel">
+        <h2>Frequently reported domains</h2>
+
+        {% for domain, count in top_domains %}
+            <div class="metric-row">
+                <span>{{ domain }}</span>
+                <strong>{{ count }}</strong>
+            </div>
+        {% empty %}
+            <p>No website domains extracted yet.</p>
+        {% endfor %}
+    </section>
+
+    <section class="panel">
+        <h2>Communication channels</h2>
+
+        {% for channel, count in channels %}
+            <div class="metric-row">
+                <span>{{ channel }}</span>
+                <strong>{{ count }}</strong>
+            </div>
+        {% empty %}
+            <p>No approved report data yet.</p>
+        {% endfor %}
+    </section>
+</div>
+
+<section class="panel">
+    <h2>Reporting trend: last seven days</h2>
+
+    <p>
+        Counts use report submission dates for reports that are
+        currently approved.
+    </p>
+
+    {% for day in trend %}
+        <div class="trend-row">
+            <span>{{ day.date|date:"d M" }}</span>
+
+            <meter
+                class="dashboard-meter"
+                min="0"
+                max="{{ trend_max }}"
+                value="{{ day.count }}"
+                aria-label="{{ day.date|date:'d M Y' }}: {{ day.count }} reports"
+            >
+                {{ day.count }}
+            </meter>
+
+            <strong>{{ day.count }}</strong>
+        </div>
+    {% endfor %}
+</section>
+
+<section class="panel">
+    <h2>Potential related-report groups</h2>
+
+    <p>
+        Shared domains are investigative leads, not proof
+        of fraud or common ownership.
+    </p>
+
+    {% for cluster in clusters %}
+        <div class="metric-row">
+            <span>{{ cluster.domain }}</span>
+            <strong>{{ cluster.count }} reports</strong>
+        </div>
+    {% empty %}
+        <p>No repeated domains found.</p>
+    {% endfor %}
+
+    <p>
+        <a href="{% url 'domain_clusters' %}">
+            Explore related reports →
+        </a>
+    </p>
+</section>
+
+<section class="panel">
+    <h2>Recent approved reports</h2>
+
+    {% for report in recent_reports %}
+        <article class="finding">
+            <h3>{{ report.title }}</h3>
+
+            <p>
+                {{ report.channel }} ·
+                {{ report.created_at|date:"d M Y, h:i A" }}
+            </p>
+
+            <p class="{{ report.result.level|lower }}">
+                {{ report.result.score }}/100 ·
+                {{ report.result.level }} detected risk
+            </p>
+        </article>
+    {% empty %}
+        <p>No approved reports yet.</p>
+    {% endfor %}
+
+    <p>
+        <a href="{% url 'community' %}">
+            Open community reports →
+        </a>
+    </p>
+</section>
+{% endblock %}

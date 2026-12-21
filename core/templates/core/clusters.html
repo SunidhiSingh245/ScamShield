@@ -1,0 +1,65 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<p class="eyebrow">DOMAIN CORRELATION</p>
+<h1>Related scam reports</h1>
+
+<p>
+    These groups contain approved reports sharing an exact website
+    hostname. Connections are investigative leads, not proof of
+    fraud or common ownership.
+</p>
+
+{% for cluster in clusters %}
+<section class="panel">
+    <h2>{{ cluster.domain }}</h2>
+
+    <p>
+        <strong>{{ cluster.count }} related reports</strong>
+    </p>
+
+    <p>
+        First reported:
+        {{ cluster.first_seen|date:"d M Y, h:i A" }}
+        <br>
+        Latest report:
+        {{ cluster.latest_seen|date:"d M Y, h:i A" }}
+    </p>
+
+    <div class="tags">
+        {% for category in cluster.categories %}
+            <span class="tag">{{ category }}</span>
+        {% endfor %}
+    </div>
+
+    <h3>Reports sharing this domain</h3>
+
+    {% for report in cluster.reports %}
+        <article class="finding">
+            <h3>#{{ report.pk }} — {{ report.title }}</h3>
+
+            <p>
+                {{ report.channel }} ·
+                {{ report.created_at|date:"d M Y" }}
+            </p>
+
+            <p class="{{ report.result.level|lower }}">
+                {{ report.result.score }}/100 ·
+                {{ report.result.level }} detected risk
+            </p>
+
+            <p>{{ report.description|linebreaksbr }}</p>
+        </article>
+    {% endfor %}
+</section>
+{% empty %}
+<section class="panel">
+    <h2>No shared domains found yet</h2>
+
+    <p>
+        A group appears when at least two approved reports
+        contain links with the same hostname.
+    </p>
+</section>
+{% endfor %}
+{% endblock %}

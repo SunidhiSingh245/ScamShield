@@ -1,0 +1,54 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+<p class="eyebrow">INVESTIGATE CONNECTIONS</p>
+<h1>Scam investigation graph</h1>
+
+<p>
+    Select a report or domain to see its details.
+    Shared domains are investigative leads, not proof of fraud
+    or common ownership.
+</p>
+
+<section class="panel">
+    <div class="graph-legend">
+        <span>● Reports: colored by detected risk</span>
+        <span>■ Cyan squares: website domains</span>
+    </div>
+
+    <p>
+        Green: Low · Yellow: Medium · Orange: High · Red: Critical
+    </p>
+
+    <p>
+        Showing up to 100 recent approved reports.
+        Domains are displayed as text and are not opened.
+    </p>
+
+    <div class="graph-scroll">
+        <svg
+            id="investigation-graph"
+            viewBox="0 0 1000 500"
+            role="group"
+            aria-label="Interactive report and website domain graph"
+        ></svg>
+    </div>
+</section>
+
+<section
+    class="panel"
+    id="graph-details"
+    aria-live="polite"
+>
+    <h2 id="graph-detail-title">Select a node</h2>
+
+    <p id="graph-detail-text">
+        Click a circle or square, or use Tab and Enter.
+    </p>
+</section>
+
+{{ graph_data|json_script:"graph-data" }}
+
+<script src="{% static 'core/graph.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<p class="eyebrow">YOUR PRIVATE RECORDS</p>
+<h1>Analysis history</h1>
+
+<a class="button" href="{% url 'analyzer' %}">
+    New analysis
+</a>
+
+{% for analysis in analyses %}
+<section class="panel">
+    <h2>Analysis #{{ analysis.pk }}</h2>
+
+    <p>
+        {{ analysis.created_at|date:"d M Y, h:i A" }}
+    </p>
+
+    <p class="{{ analysis.result.level|lower }}">
+        <strong>
+            {{ analysis.result.score }}/100 ·
+            {{ analysis.result.level }} detected risk
+        </strong>
+    </p>
+
+    <p>{{ analysis.message|truncatechars:150 }}</p>
+
+    <a href="{% url 'analysis_detail' analysis.pk %}">
+        View full analysis →
+    </a>
+</section>
+{% empty %}
+<section class="panel">
+    <p>
+        You have no saved analyses.
+        Analyze your first simulated message to get started.
+    </p>
+</section>
+{% endfor %}
+{% endblock %}
